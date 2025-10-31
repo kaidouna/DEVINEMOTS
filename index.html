@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaboGame - Enhanced Mobile Experience</title>
+    <title>TaboGame - Enhanced Interface</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -78,6 +78,11 @@
         .setup-screen {
             padding: 30px;
             text-align: center;
+            display: none;
+        }
+        
+        .setup-screen.active {
+            display: block;
         }
         
         .setup-screen h2 {
@@ -148,6 +153,11 @@
         
         .btn-danger {
             background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #0ba360 0%, #3cba92 100%);
             color: white;
         }
         
@@ -231,6 +241,7 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 12px;
+            flex-wrap: wrap;
         }
         
         .wgc-timer-label {
@@ -290,6 +301,8 @@
             grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
             gap: 15px;
             margin-top: 20px;
+            position: relative;
+            z-index: 1;
         }
         
         .word-item {
@@ -302,7 +315,7 @@
             font-weight: 600;
             color: #4a5568;
             position: relative;
-            overflow: hidden;
+            overflow: visible; /* Changed from hidden to visible */
             display: flex;
             flex-direction: column;
         }
@@ -313,7 +326,6 @@
         }
         
         .word-item.correct {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
             color: white;
         }
         
@@ -324,18 +336,115 @@
         
         .word-text {
             margin-bottom: 10px;
-            font-size: 1.1rem;
+            font-size: 1.9rem;
         }
         
-        .word-dropdown {
-            width: 100%;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-            background: white;
-            color: #4a5568;
-            font-size: 0.9rem;
+        /* NEW: Player buttons container */
+        .player-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+            position: relative;
+        }
+        
+        /* NEW: Small colorful round buttons for players */
+        .player-button {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: white;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .player-button:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* FIXED: Tooltip positioned outside the grid container */
+        .player-button:hover::after {
+            content: attr(data-name);
+            position: fixed; /* Changed from absolute to fixed */
+            top: 0; /* Will be positioned dynamically via JS */
+            left: 0; /* Will be positioned dynamically via JS */
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 1.4rem;
+            white-space: nowrap;
+            z-index: 10000; /* Very high z-index */
+            font-weight: 700;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transform: translate(-50%, -100%); /* Center above the button */
+            pointer-events: none; /* Prevent tooltip from interfering with hover */
+        }
+        
+        .player-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .player-button:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* NEW: Special black button for awarding all players */
+        .player-button.all-players {
+            background-color: #000;
+            color: white;
+            font-size: 0.8rem;
+        }
+
+
+
+               /* Make the black micro button bigger */
+               .player-button.all-players {
+                   width: 35px !important;
+                   height: 35px !important;
+                   font-size: 0; /* Remove any text */
+               }
+ 
+               
+               .word-item:hover::after {
+                   content: attr(data-tooltip);
+                   position: fixed;
+                   top: var(--tooltip-y, 0);
+                   left: var(--tooltip-x, 0);
+                   background: rgba(0, 0, 0, 0.9);
+                   color: white;
+                   padding: 12px 20px;
+                   border-radius: 8px;
+                   font-size: 1.1rem;
+                   white-space: nowrap;
+                   z-index: 10000;
+                   font-weight: 700;
+                   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+                   text-transform: uppercase;
+                   letter-spacing: 0.5px;
+                   transform: translate(-50%, -100%);
+                   pointer-events: none;
+               }
+
+
+
+        
+        .player-button.awarded {
+            box-shadow: 0 0 0 2px white, 0 0 0 4px currentColor;
         }
         
         .wgc-input-section {
@@ -656,6 +765,130 @@
             box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
         }
         
+        /* New styles for standalone timer */
+        .timer-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .timer-icon {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #667eea;
+        }
+        
+        .timer-slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+        }
+        
+        .timer-slider {
+            flex: 1;
+        }
+        
+        .timer-value {
+            min-width: 60px;
+            text-align: center;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .standalone-timer-display {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #667eea;
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        .standalone-timer-btn {
+            padding: 8px 15px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        /* Difficulty level styles */
+        .difficulty-controls {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .difficulty-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .difficulty-btn.active {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .difficulty-easy {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .difficulty-hard {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            color: white;
+        }
+        
+        .difficulty-insane {
+            background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+            color: white;
+        }
+        
+        .difficulty-all {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* New styles for setup screens */
+        .setup-screen {
+            display: none;
+        }
+        
+        .setup-screen.active {
+            display: block;
+        }
+        
+        .warning-message {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #856404;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            display: none;
+        }
+        
         /* Responsive styles */
         @media (max-width: 1024px) {
             .words-container {
@@ -693,9 +926,10 @@
                 font-size: 1rem;
             }
             
-            .word-dropdown {
-                padding: 8px;
-                font-size: 0.85rem;
+            .player-button {
+                width: 25px;
+                height: 25px;
+                font-size: 0.6rem;
             }
             
             .game-header {
@@ -720,6 +954,11 @@
             
             .scoreboard-score {
                 font-size: 1.2rem;
+            }
+            
+            .timer-controls {
+                flex-wrap: wrap;
+                justify-content: center;
             }
         }
         
@@ -761,6 +1000,12 @@
                 font-size: 0.9rem;
             }
             
+            .player-button {
+                width: 22px;
+                height: 22px;
+                font-size: 0.55rem;
+            }
+            
             .wgc-definition-text {
                 font-size: 1.1rem;
             }
@@ -777,6 +1022,26 @@
             .scoreboard-score {
                 font-size: 1.1rem;
             }
+            
+            .timer-controls {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .timer-slider-container {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .difficulty-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .difficulty-btn {
+                width: 100%;
+                max-width: 200px;
+            }
         }
     </style>
 </head>
@@ -790,41 +1055,42 @@
             <p>Multiplayer Word Game</p>
         </header>
         
-        <!-- Player Name Screen -->
-        <div class="setup-screen" id="name-screen">
-            <h2>Game Setup</h2>
+        <!-- Name Entry Screen -->
+        <div class="setup-screen active" id="name-screen">
+            <h2>Enter Your Name</h2>
             
             <div class="input-group">
-                <label>Game Instructions</label>
-                <div style="text-align: left; background: #f5f7fa; padding: 20px; border-radius: 12px; margin: 15px 0;">
-                    <p><strong>How to play:</strong></p>
-                    <ol style="margin-left: 20px; margin-top: 10px;">
-                        <li>Add players using the "New Player" button</li>
-                        <li>Click "Continue" to start the game</li>
-                        <li>As the describer, you'll see words to describe to other players</li>
-                        <li>Use the dropdown menus to award points to players who guess correctly</li>
-                        <li>The scoreboard at the bottom will update in real time</li>
-                        <li>Use "Copy to FFT" to copy the results</li>
-                    </ol>
-                </div>
-            </div>
-            
-            <div class="input-group">
-                <label for="player-name">Describer Name</label>
-                <input type="text" id="player-name" placeholder="Your name" maxlength="15">
+                <label for="player-name">Your Name (as Describer)</label>
+                <input type="text" id="player-name" placeholder="Enter your name" maxlength="15">
             </div>
             
             <div>
-                <button class="btn btn-primary" onclick="submitName()">Continue</button>
-                <button class="btn btn-secondary" onclick="showPlayerListbox()">New Player(s)</button>
+                <button class="btn btn-primary" onclick="submitName()">Next: Add Teammates</button>
+            </div>
+        </div>
+        
+        <!-- Teammates Screen -->
+        <div class="setup-screen" id="teammates-screen">
+            <h2>Add Your Teammates</h2>
+            
+            <div class="warning-message" id="teammates-warning">
+                <i class="fas fa-exclamation-triangle"></i> You need to add at least one teammate to continue.
             </div>
             
             <div class="player-list" id="player-list">
                 <div class="player-item" style="font-weight: bold;">
-                    <span>Player Name</span>
-                    <span>Score</span>
+                    <span>Teammate Name</span>
+                    <span>Action</span>
                 </div>
                 <!-- Players will be added here dynamically -->
+            </div>
+            
+            <div>
+                <button class="btn btn-primary" onclick="submitTeammates()">Continue</button>
+                <button class="btn btn-success" onclick="playAlone()">Play Alone</button>
+                <button class="btn btn-secondary" onclick="showPlayerListbox()">
+                    <i class="fas fa-plus"></i> Add More Teammates
+                </button>
             </div>
         </div>
         
@@ -834,6 +1100,9 @@
                 <span id="player-info">Player Name</span>
                 <div>
                     <span id="round-counter" style="margin-right: 15px;">Round: 1</span>
+                    <button class="btn btn-success" onclick="showPlayerListbox()" style="margin-right: 10px;">
+                        <i class="fas fa-plus"></i> Add Players
+                    </button>
                     <button class="btn btn-danger" onclick="resetGame()">Reset Game</button>
                 </div>
             </div>
@@ -849,6 +1118,14 @@
                     
                     <!-- Game Area -->
                     <div class="wgc-content">
+                        <!-- Difficulty Selector -->
+                        <div class="difficulty-controls">
+                            <button class="difficulty-btn difficulty-easy active" onclick="setDifficulty('easy')">Easy</button>
+                            <button class="difficulty-btn difficulty-hard" onclick="setDifficulty('hard')">Hard</button>
+                            <button class="difficulty-btn difficulty-insane" onclick="setDifficulty('insane')">Insane</button>
+                            <button class="difficulty-btn difficulty-all" onclick="setDifficulty('all')">All Levels</button>
+                        </div>
+                        
                         <!-- Start Game Button -->
                         <div id="file-load-section" class="wgc-file-section">
                             <button id="start-game" class="wgc-start-btn" onclick="startWordGuessChallenge()">
@@ -909,6 +1186,19 @@
                     <div class="scoreboard-title">Scoreboard</div>
                     <div class="scoreboard-round" id="round-display">Round: 1</div>
                 </div>
+                
+                <!-- New standalone timer section -->
+                <div class="timer-controls">
+                    <i class="fas fa-clock timer-icon" id="timer-icon" onclick="toggleTimerOptions()"></i>
+                    <span>Standalone Timer:</span>
+                    <span id="standalone-timer-display" class="standalone-timer-display">0</span>
+                    <button class="standalone-timer-btn" id="start-standalone-timer" onclick="startStandaloneTimer()">Start</button>
+                </div>
+                <div id="timer-slider-container" class="timer-slider-container hidden">
+                    <input type="range" id="standalone-timer-duration" class="timer-slider" min="1" max="180" value="60">
+                    <span id="standalone-timer-value" class="timer-value">60 sec</span>
+                </div>
+                
                 <div class="scoreboard-list" id="scoreboard">
                     <!-- Scoreboard items will be added here dynamically -->
                 </div>
@@ -982,18 +1272,21 @@
     <div class="settings-modal" id="player-modal">
         <div class="settings-content">
             <div class="settings-header">
-                <h2>Add Players</h2>
+                <h2>Add Teammates</h2>
                 <div class="close-settings" onclick="closePlayerModal()">
                     <i class="fas fa-times"></i>
                 </div>
             </div>
             
             <div class="setting-item">
-                <label for="player-listbox">Enter player names (one per line):</label>
-                <textarea class="player-listbox" id="player-listbox" placeholder="Enter player names, one per line"></textarea>
+                <label for="player-listbox">Enter teammate names (one per line):</label>
+                <textarea class="player-listbox" id="player-listbox" placeholder="Enter teammate names, one per line"></textarea>
             </div>
             
-            <button class="save-settings" onclick="addPlayersFromListbox()">Add Players</button>
+            <div>
+                <button class="btn btn-primary" onclick="addPlayersFromListbox()">Add Teammates</button>
+                <button class="btn btn-success" onclick="playAlone()">Play Alone</button>
+            </div>
         </div>
     </div>
     
@@ -1005,9 +1298,11 @@
         let playerName = '';
         let players = []; // Start with empty player list
         let currentRound = 1;
+        let currentDifficulty = 'easy'; // Default difficulty
         
         // Word Guess Challenge state
         let wordData = [];
+        let allWords = []; // Store all words including difficulty levels
         let usedIndices = [];
         let currentWords = [];
         let timeLeftWGC = 90;
@@ -1015,15 +1310,30 @@
         let gameActiveWGC = false;
         let gameStarted = false;
         
+        // Track awarded words for undo functionality
+        let awardedWords = {};
+        
+        // Player colors array
+        const playerColors = [
+            '#FF5252', '#FF9800', '#FFEB3B', '#4CAF50', 
+            '#2196F3', '#9C27B0', '#E91E63', '#00BCD4'
+        ];
+        
+        // Standalone timer state
+        let standaloneTimerDuration = 60;
+        let standaloneTimeLeft = 0;
+        let standaloneTimerInterval = null;
+        
         // Game settings with default values (90 seconds and 20 words)
         let gameSettings = {
             timerDuration: 90,
             wordsCount: 20
         };
         
-        // Default word list
+        // Default word list with difficulty levels
         const defaultWords = [
-       "SEUL - ",
+
+        "SEUL - ",
        "CUIT - ",
        "PAIE - ",
        "HOLA - ",
@@ -6642,10 +6952,12 @@
        "IMMATRICULATION - ",
        "PARTICULIEREMENT - ",
        "INCOMPREHENSIBLE - ",
+
         ];
         
         // DOM elements
         const nameScreen = document.getElementById('name-screen');
+        const teammatesScreen = document.getElementById('teammates-screen');
         const gameScreen = document.getElementById('game-screen');
         const playerNameInput = document.getElementById('player-name');
         const playerInfoEl = document.getElementById('player-info');
@@ -6653,6 +6965,7 @@
         const scoreboardEl = document.getElementById('scoreboard');
         const roundCounterEl = document.getElementById('round-counter');
         const roundDisplayEl = document.getElementById('round-display');
+        const teammatesWarning = document.getElementById('teammates-warning');
         
         // Word Guess Challenge DOM elements
         const definitionEl = document.getElementById('definition');
@@ -6682,8 +6995,8 @@
         
         // Initialize the game when the page loads
         window.onload = function() {
-            // Show the name screen
-            nameScreen.style.display = 'block';
+            // Show the name screen by default
+            nameScreen.classList.add('active');
             
             // Update player list (empty initially)
             updatePlayerList();
@@ -6691,7 +7004,7 @@
             // Set up keyboard shortcuts
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
-                    if (nameScreen.style.display !== 'none') {
+                    if (nameScreen.classList.contains('active')) {
                         submitName();
                     }
                 }
@@ -6705,7 +7018,98 @@
             wordsCountSlider.addEventListener('input', function() {
                 wordsCountValue.textContent = this.value + (this.value == 1 ? ' word' : ' words');
             });
+            
+            // Set up standalone timer slider
+            document.getElementById('standalone-timer-duration').addEventListener('input', function() {
+                standaloneTimerDuration = parseInt(this.value);
+                updateStandaloneTimerValue();
+            });
+            
+            // Initialize the standalone timer value display
+            updateStandaloneTimerValue();
+            
+            // Add event listeners for tooltip positioning
+            setupTooltipPositioning();
         };
+        
+        // Function to set up tooltip positioning
+        function setupTooltipPositioning() {
+            // Add mouse move listener to position tooltips
+            document.addEventListener('mousemove', function(e) {
+                const tooltip = document.querySelector('.player-button:hover::after');
+                if (tooltip) {
+                    // Tooltip positioning is now handled by CSS with fixed positioning
+                    // and transform to center above the cursor
+                }
+            });
+        }
+        
+        // Function to show the name screen
+        function showNameScreen() {
+            hideAllScreens();
+            nameScreen.classList.add('active');
+            playerNameInput.focus();
+        }
+        
+        // Function to show the teammates screen
+        function showTeammatesScreen() {
+            hideAllScreens();
+            teammatesScreen.classList.add('active');
+            
+            // Hide warning initially
+            teammatesWarning.style.display = 'none';
+            
+            // Automatically show the player listbox modal
+            showPlayerListbox();
+        }
+        
+        // Function to show the game screen
+        function showGameScreen() {
+            hideAllScreens();
+            gameScreen.style.display = 'block';
+            
+            // Update the scoreboard
+            updateScoreboard();
+            
+            // Initialize the Word Guess Challenge game
+            initWordGuessChallenge();
+        }
+        
+        // Function to hide all screens
+        function hideAllScreens() {
+            nameScreen.classList.remove('active');
+            teammatesScreen.classList.remove('active');
+            gameScreen.style.display = 'none';
+        }
+        
+        // Function to set difficulty level
+        function setDifficulty(level) {
+            currentDifficulty = level;
+            
+            // Update button styles
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.difficulty-${level}`).classList.add('active');
+            
+            // If game has already started, reload words with new difficulty
+            if (gameStarted) {
+                filterWordsByDifficulty();
+                loadNextWordSet();
+            }
+        }
+        
+        // Function to filter words by difficulty
+        function filterWordsByDifficulty() {
+            if (currentDifficulty === 'all') {
+                wordData = [...allWords];
+            } else {
+                wordData = allWords.filter(word => word.level === currentDifficulty);
+            }
+            
+            // Reset used indices since we're changing the word pool
+            usedIndices = [];
+        }
         
         // Function to show player listbox modal
         function showPlayerListbox() {
@@ -6737,6 +7141,12 @@
             if (added > 0) {
                 updatePlayerList();
                 closePlayerModal();
+                
+                // Hide warning if players were added
+                teammatesWarning.style.display = 'none';
+                
+                // Automatically proceed to game screen after adding teammates
+                showGameScreen();
             } else {
                 alert('No valid new players to add.');
             }
@@ -6746,19 +7156,21 @@
         function updatePlayerList() {
             playerListEl.innerHTML = `
                 <div class="player-item" style="font-weight: bold;">
-                    <span>Player Name</span>
-                    <span>Score</span>
+                    <span>Teammate Name</span>
+                    <span>Action</span>
                 </div>
             `;
             
-            players.forEach((player, index) => {
+            // Show only teammates (not the describer)
+            const teammates = players.filter(player => !player.isDescriber);
+            
+            teammates.forEach((player, index) => {
                 const playerEl = document.createElement('div');
                 playerEl.className = 'player-item';
                 playerEl.innerHTML = `
                     <span class="player-name">${player.name}</span>
-                    <span>${player.score}</span>
                     <span class="remove-player" onclick="removePlayer(${index})">
-                        <i class="fas fa-times"></i>
+                        <i class="fas fa-times"></i> Remove
                     </span>
                 `;
                 playerListEl.appendChild(playerEl);
@@ -6792,8 +7204,19 @@
         
         // Function to remove a player
         function removePlayer(index) {
-            players.splice(index, 1);
-            updatePlayerList();
+            // Find the actual index in the players array
+            const teammate = players.filter(p => !p.isDescriber)[index];
+            const actualIndex = players.findIndex(p => p.name === teammate.name);
+            
+            if (actualIndex !== -1) {
+                players.splice(actualIndex, 1);
+                updatePlayerList();
+                
+                // Show warning if no teammates left
+                if (players.filter(p => !p.isDescriber).length === 0) {
+                    teammatesWarning.style.display = 'block';
+                }
+            }
         }
         
         // Function to remove a player from settings
@@ -6831,11 +7254,11 @@
             }
             
             // Add the describer as a player
-            players.push({
+            players = [{
                 name: playerName,
                 score: 0,
                 isDescriber: true
-            });
+            }];
             
             // Clear the name input field
             playerNameInput.value = '';
@@ -6843,30 +7266,37 @@
             // Update player info
             playerInfoEl.textContent = playerName;
             
-            // Hide the name screen and show the game screen
-            nameScreen.style.display = 'none';
-            gameScreen.style.display = 'block';
+            // Show the teammates screen
+            showTeammatesScreen();
+        }
+        
+        // Function to submit teammates and start the game
+        function submitTeammates() {
+            // Check if there's at least one teammate
+            if (players.filter(p => !p.isDescriber).length === 0) {
+                teammatesWarning.style.display = 'block';
+                return;
+            }
             
-            // Update the scoreboard
-            updateScoreboard();
-            
-            // Initialize the Word Guess Challenge game
-            initWordGuessChallenge();
+            // Show the game screen
+            showGameScreen();
+        }
+        
+        // Function to play alone (without teammates)
+        function playAlone() {
+            // Show the game screen
+            showGameScreen();
         }
         
         // Function to initialize the Word Guess Challenge game
         function initWordGuessChallenge() {
             // Load the default words
-            wordData = defaultWords.map(word => {
-                const parts = word.split(' - ');
-                return {
-                    word: parts[0],
-                    definition: parts[1] || ""
-                };
-            });
+            allWords = defaultWords;
+            filterWordsByDifficulty();
             
             usedIndices = [];
             gameStarted = false;
+            awardedWords = {};
             
             // Show the file load section
             fileLoadSection.style.display = 'block';
@@ -6921,6 +7351,9 @@
                 currentWords.push(wordData[randomIndex]);
             }
             
+            // Show the words for the new round
+            showWords();
+            
             // Display the words
             displayWords(currentWords);
             
@@ -6937,7 +7370,7 @@
             startTimer();
         }
         
-        // Function to display words in the container
+        // Function to display words in the container - MODIFIED to use player buttons with numbers
         function displayWords(words) {
             wordsContainerEl.innerHTML = '';
             
@@ -6951,60 +7384,88 @@
                 wordText.className = 'word-text';
                 wordText.textContent = wordData.word;
                 
-                // Create dropdown for players
-                const dropdown = document.createElement('select');
-                dropdown.className = 'word-dropdown';
+                // Create player buttons container
+                const playerButtons = document.createElement('div');
+                playerButtons.className = 'player-buttons';
                 
-                // Add default option
-                const defaultOption = document.createElement('option');
-                defaultOption.value = '';
-                defaultOption.textContent = 'Select player';
-                defaultOption.disabled = true;
-                defaultOption.selected = true;
-                dropdown.appendChild(defaultOption);
-                
-                // Add players to dropdown (excluding the describer)
-                players.forEach(player => {
-                    if (!player.isDescriber) {
-                        const option = document.createElement('option');
-                        option.value = player.name;
-                        option.textContent = player.name;
-                        dropdown.appendChild(option);
+                // Add buttons for each player (excluding the describer)
+                const teammates = players.filter(player => !player.isDescriber);
+                teammates.forEach((player, playerIndex) => {
+                    const playerButton = document.createElement('button');
+                    playerButton.className = 'player-button';
+                    playerButton.setAttribute('data-name', player.name);
+                    playerButton.setAttribute('data-player-index', playerIndex);
+                    playerButton.setAttribute('data-color', playerColors[playerIndex % playerColors.length]);
+                    
+                    // Set button background color based on player index
+                    playerButton.style.backgroundColor = playerColors[playerIndex % playerColors.length];
+                    
+                    // Set button text to player number (starting from 1)
+                    playerButton.textContent = playerIndex + 1;
+                    
+                    // Check if this word is already awarded to this player
+                    const wordKey = `${index}-${wordData.word}`;
+                    if (awardedWords[wordKey] && awardedWords[wordKey].includes(player.name)) {
+                        playerButton.classList.add('awarded');
                     }
+                    
+                    // Add event listener to toggle points when clicked
+                    playerButton.addEventListener('click', function() {
+                        toggleAward(player.name, wordData, index, playerIndex);
+                    });
+                    
+                    playerButtons.appendChild(playerButton);
                 });
                 
-                // Add event listener to dropdown
-                dropdown.addEventListener('change', function() {
-                    if (this.value) {
-                        awardPoints(this.value, wordData, index);
-                        this.disabled = true;
-                    }
+                // Add special black button for awarding all players
+                const allButton = document.createElement('button');
+                allButton.className = 'player-button all-players';
+                allButton.setAttribute('data-name', 'All Players');
+                // Remove the text content to not name it
+                allButton.textContent = ''; 
+                // Make it bigger by adding a specific class
+                allButton.style.width = '35px';
+                allButton.style.height = '35px';
+                
+                // Check if this word is already awarded to all players
+                const wordKey = `${index}-${wordData.word}`;
+                if (awardedWords[wordKey] && awardedWords[wordKey].includes('ALL')) {
+                    allButton.classList.add('awarded');
+                }
+                
+                // Add event listener to award all players when clicked
+                allButton.addEventListener('click', function() {
+                    awardAllPlayers(wordData, index);
                 });
+                
+                playerButtons.appendChild(allButton);
                 
                 // Add elements to word item
                 wordEl.appendChild(wordText);
-                wordEl.appendChild(dropdown);
+                wordEl.appendChild(playerButtons);
                 
                 wordsContainerEl.appendChild(wordEl);
             });
         }
+ 
         
-        // Function to award points to a player
-        function awardPoints(playerName, wordData, wordIndex) {
+        // Function to toggle points for a player (award or undo)
+        function toggleAward(playerName, wordData, wordIndex, playerIndex) {
             if (!gameActiveWGC) return;
             
             // Find the player
             const player = players.find(p => p.name === playerName);
             if (!player) return;
             
-            // Stop the timer if all words are completed
-            const allWordsGuessed = Array.from(wordsContainerEl.children).every(wordEl => 
-                wordEl.querySelector('select').disabled
-            );
+            const wordKey = `${wordIndex}-${wordData.word}`;
+            const wordEl = document.querySelector(`.word-item[data-index="${wordIndex}"]`);
+            const playerButton = wordEl.querySelector(`.player-button[data-player-index="${playerIndex}"]`);
             
-            if (allWordsGuessed) {
-                clearInterval(timerWGC);
-                gameActiveWGC = false;
+            // Check if the word is already awarded to this player
+            if (awardedWords[wordKey] && awardedWords[wordKey].includes(playerName)) {
+                // Undo the award
+                undoAward(playerName, wordData, wordIndex, playerIndex);
+                return;
             }
             
             // Fixed 7 points per word
@@ -7013,8 +7474,18 @@
             // Award points to the player
             player.score += points;
             
-            // Mark the word as completed
-            const wordEl = document.querySelector(`.word-item[data-index="${wordIndex}"]`);
+            // Track the awarded word
+            if (!awardedWords[wordKey]) {
+                awardedWords[wordKey] = [];
+            }
+            awardedWords[wordKey].push(playerName);
+            
+            // Mark the button as awarded
+            playerButton.classList.add('awarded');
+            
+            // Change word container color to match player button color
+            const playerColor = playerButton.getAttribute('data-color');
+            wordEl.style.background = playerColor;
             wordEl.classList.add('correct');
             
             // Update scoreboard
@@ -7023,8 +7494,157 @@
             // Show feedback
             showFeedback(`${player.name} guessed "${wordData.word}"! +${points} points`, 'success');
             
-            // Check if all words have been guessed
-            if (allWordsGuessed) {
+            // Check if all words have been awarded
+            checkAllWordsAwarded();
+        }
+        
+        // Function to undo an award
+        function undoAward(playerName, wordData, wordIndex, playerIndex) {
+            // Find the player
+            const player = players.find(p => p.name === playerName);
+            if (!player) return;
+            
+            const wordKey = `${wordIndex}-${wordData.word}`;
+            const wordEl = document.querySelector(`.word-item[data-index="${wordIndex}"]`);
+            const playerButton = wordEl.querySelector(`.player-button[data-player-index="${playerIndex}"]`);
+            
+            // Remove points from the player
+            const points = 7;
+            player.score -= points;
+            
+            // Remove from awarded words tracking
+            if (awardedWords[wordKey]) {
+                const index = awardedWords[wordKey].indexOf(playerName);
+                if (index > -1) {
+                    awardedWords[wordKey].splice(index, 1);
+                }
+                
+                // If no more awards for this word, remove the key
+                if (awardedWords[wordKey].length === 0) {
+                    delete awardedWords[wordKey];
+                }
+            }
+            
+            // Remove the awarded class from the button
+            playerButton.classList.remove('awarded');
+            
+            // Reset word background to white
+            wordEl.style.background = 'white';
+            wordEl.classList.remove('correct');
+            
+            // Update scoreboard
+            updateScoreboard();
+            
+            // Show feedback
+            showFeedback(`Undid award for ${player.name} on "${wordData.word}"! -${points} points`, 'warning');
+            
+            // Hide the copy button if not all words are awarded
+            checkAllWordsAwarded();
+        }
+        
+        // Function to award points to all players
+        function awardAllPlayers(wordData, wordIndex) {
+            if (!gameActiveWGC) return;
+            
+            const wordKey = `${wordIndex}-${wordData.word}`;
+            const wordEl = document.querySelector(`.word-item[data-index="${wordIndex}"]`);
+            const allButton = wordEl.querySelector('.player-button.all-players');
+            
+            // Check if the word is already awarded to all players
+            if (awardedWords[wordKey] && awardedWords[wordKey].includes('ALL')) {
+                // Undo the all award
+                undoAllAward(wordData, wordIndex);
+                return;
+            }
+            
+            // Fixed 7 points per word per player
+            const points = 7;
+            const teammates = players.filter(player => !player.isDescriber);
+            
+            // Award points to all players
+            teammates.forEach(player => {
+                player.score += points;
+            });
+            
+            // Mark all player buttons as awarded
+            const playerButtons = wordEl.querySelectorAll('.player-button:not(.all-players)');
+            playerButtons.forEach(button => {
+                button.classList.add('awarded');
+            });
+            
+            // Track the awarded word for all players
+            awardedWords[wordKey] = ['ALL'];
+            
+            // Mark the all button as awarded
+            allButton.classList.add('awarded');
+            
+            // Change word container color to black for all players
+            wordEl.style.background = '#000';
+            wordEl.classList.add('correct');
+            
+            // Update scoreboard
+            updateScoreboard();
+            
+            // Show feedback
+            showFeedback(`All players guessed "${wordData.word}"! +${points} points each`, 'success');
+            
+            // Check if all words have been awarded
+            checkAllWordsAwarded();
+        }
+        
+        // Function to undo an all award
+        function undoAllAward(wordData, wordIndex) {
+            const wordKey = `${wordIndex}-${wordData.word}`;
+            const wordEl = document.querySelector(`.word-item[data-index="${wordIndex}"]`);
+            const allButton = wordEl.querySelector('.player-button.all-players');
+            const teammates = players.filter(player => !player.isDescriber);
+            
+            // Remove points from all players
+            const points = 7;
+            teammates.forEach(player => {
+                player.score -= points;
+            });
+            
+            // Remove all awarded classes from player buttons
+            const playerButtons = wordEl.querySelectorAll('.player-button:not(.all-players)');
+            playerButtons.forEach(button => {
+                button.classList.remove('awarded');
+            });
+            
+            // Remove from awarded words tracking
+            delete awardedWords[wordKey];
+            
+            // Remove the awarded class from the all button
+            allButton.classList.remove('awarded');
+            
+            // Reset word background to white
+            wordEl.style.background = 'white';
+            wordEl.classList.remove('correct');
+            
+            // Update scoreboard
+            updateScoreboard();
+            
+            // Show feedback
+            showFeedback(`Undid all awards for "${wordData.word}"! -${points} points each`, 'warning');
+            
+            // Hide the copy button if not all words are awarded
+            checkAllWordsAwarded();
+        }
+        
+        // Function to check if all words have been awarded
+        function checkAllWordsAwarded() {
+            const allWordsAwarded = currentWords.every((word, index) => {
+                const wordKey = `${index}-${word.word}`;
+                return awardedWords[wordKey] && awardedWords[wordKey].length > 0;
+            });
+            
+            if (allWordsAwarded) {
+                clearInterval(timerWGC);
+                gameActiveWGC = false;
+                
+                // Hide the words after all are awarded
+                hideWords();
+                
                 // Show the copy button
                 document.getElementById('copy-btn').style.display = 'block';
             }
@@ -7042,9 +7662,15 @@
             Array.from(wordsContainerEl.children).forEach(wordEl => {
                 if (!wordEl.classList.contains('correct')) {
                     wordEl.classList.add('skipped');
-                    wordEl.querySelector('select').disabled = true;
+                    const buttons = wordEl.querySelectorAll('.player-button');
+                    buttons.forEach(btn => {
+                        btn.disabled = true;
+                    });
                 }
             });
+            
+            // Hide the words after skipping
+            hideWords();
             
             // Show feedback that the set was skipped
             showFeedback('Skipped the word set!', 'warning');
@@ -7078,15 +7704,17 @@
                     if (parts.length >= 1) {
                         newWordData.push({
                             word: parts[0].trim(),
-                            definition: parts[1] ? parts[1].trim() : ""
+                            definition: parts[1] ? parts[1].trim() : "",
+                            level: "easy" // Default level for imported words
                         });
                     }
                 }
             }
             
             if (newWordData.length > 0) {
-                wordData = newWordData;
-                showNotification(`Loaded ${wordData.length} words from file`);
+                allWords = newWordData;
+                filterWordsByDifficulty();
+                showNotification(`Loaded ${newWordData.length} words from file`);
                 definitionEl.textContent = "Words loaded! Click 'Start Game' to begin playing!";
             } else {
                 alert('No valid words found in the file');
@@ -7118,13 +7746,20 @@
                     clearInterval(timerWGC);
                     gameActiveWGC = false;
                     
-                    // Mark all unguessed words as skipped
-                    Array.from(wordsContainerEl.children).forEach(wordEl => {
-                        if (!wordEl.classList.contains('correct')) {
+                    // Mark all unawarded words as skipped
+                    Array.from(wordsContainerEl.children).forEach((wordEl, index) => {
+                        const wordKey = `${index}-${currentWords[index].word}`;
+                        if (!awardedWords[wordKey] || awardedWords[wordKey].length === 0) {
                             wordEl.classList.add('skipped');
-                            wordEl.querySelector('select').disabled = true;
+                            const buttons = wordEl.querySelectorAll('.player-button');
+                            buttons.forEach(btn => {
+                                btn.disabled = true;
+                            });
                         }
                     });
+                    
+                    // Hide the words when timer expires
+                    hideWords();
                     
                     // Show feedback when timer expires
                     showFeedback('Time\'s up! Moving to next word set.', 'error');
@@ -7171,9 +7806,18 @@
             }, 3000);
         }
         
-        // Function to copy results to clipboard
+        // Function to copy results to clipboard - MODIFIED to include current round words
         function copyToFFT() {
             let resultText = `TaboGame Results - Round ${currentRound}\n\n`;
+            
+            // Add the words from the current round
+            if (currentWords.length > 0) {
+                resultText += "Words in this round:\n";
+                currentWords.forEach(wordObj => {
+                    resultText += `- ${wordObj.word}\n`;
+                });
+                resultText += "\n";
+            }
             
             // Sort players by score (descending)
             const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
@@ -7189,6 +7833,18 @@
                 console.error('Failed to copy: ', err);
                 showNotification('Failed to copy results to clipboard.');
             });
+        }
+        
+        // Function to hide words - NEW function
+        function hideWords() {
+            wordsContainerEl.style.display = 'none';
+            definitionEl.textContent = "Round completed! Prepare for the next round.";
+        }
+        
+        // Function to show words - NEW function
+        function showWords() {
+            wordsContainerEl.style.display = 'grid';
+            definitionEl.textContent = "Describe these words to your team:";
         }
         
         // Function to open settings
@@ -7216,11 +7872,6 @@
             gameSettings.timerDuration = parseInt(timerDurationSlider.value);
             gameSettings.wordsCount = parseInt(wordsCountSlider.value);
             
-            // Update the words count label if game is active
-            if (gameStarted) {
-                // No label in this version
-            }
-            
             closeSettings();
             showNotification('Settings saved successfully!');
         }
@@ -7243,6 +7894,9 @@
                 player.score = 0;
             });
             
+            // Reset awarded words
+            awardedWords = {};
+            
             // Update scoreboard
             updateScoreboard();
             
@@ -7256,6 +7910,48 @@
             roundCounterEl.textContent = `Round: ${currentRound}`;
             roundDisplayEl.textContent = `Round: ${currentRound}`;
             loadNextWordSet();
+        }
+        
+        // NEW: Standalone timer functionality
+        function toggleTimerOptions() {
+            const sliderContainer = document.getElementById('timer-slider-container');
+            sliderContainer.classList.toggle('hidden');
+        }
+        
+        function updateStandaloneTimerValue() {
+            const valueDisplay = document.getElementById('standalone-timer-value');
+            valueDisplay.textContent = `${standaloneTimerDuration} sec`;
+            
+            // Update the slider value
+            document.getElementById('standalone-timer-duration').value = standaloneTimerDuration;
+        }
+        
+        function startStandaloneTimer() {
+            // If a timer is already running, reset it
+            if (standaloneTimerInterval) {
+                clearInterval(standaloneTimerInterval);
+                standaloneTimerInterval = null;
+            }
+            
+            // Get the duration from the slider
+            standaloneTimerDuration = parseInt(document.getElementById('standalone-timer-duration').value);
+            standaloneTimeLeft = standaloneTimerDuration;
+            
+            // Update the display
+            document.getElementById('standalone-timer-display').textContent = standaloneTimeLeft;
+            
+            // Start the interval
+            standaloneTimerInterval = setInterval(() => {
+                standaloneTimeLeft--;
+                document.getElementById('standalone-timer-display').textContent = standaloneTimeLeft;
+                
+                if (standaloneTimeLeft <= 0) {
+                    clearInterval(standaloneTimerInterval);
+                    standaloneTimerInterval = null;
+                    // Optionally, play a sound or show an alert
+                    showNotification('Standalone timer finished!');
+                }
+            }, 1000);
         }
     </script>
 </body>
